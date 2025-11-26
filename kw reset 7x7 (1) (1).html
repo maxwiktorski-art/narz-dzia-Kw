@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>RESET 7×7 – Kierunek Wolność</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    :root{
+      --kw-green:#1d5b3a;
+      --kw-orange:#e8882b;
+      --bg:#f7ecda;
+      --panel:#fffaf0;
+      --border:#dccab0;
+      --muted:#7c8477;
+    }
+    body{
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+      background:var(--bg);
+      color:var(--kw-green);
+      padding:12px;
+    }
+    h1{
+      text-align:center;
+      font-size:22px;
+      margin-bottom:4px;
+    }
+    #subtitle{
+      text-align:center;
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:10px;
+    }
+    .panel{
+      background:var(--panel);
+      border-radius:16px;
+      border:1px solid var(--border);
+      padding:10px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.06);
+      margin-bottom:10px;
+    }
+    .panel-title{
+      font-size:14px;
+      font-weight:700;
+      margin-bottom:6px;
+    }
+    #selectors{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-bottom:6px;
+    }
+    select{
+      flex:1 1 48%;
+      padding:6px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:white;
+      font-size:13px;
+    }
+    #day-progress{
+      font-size:11px;
+      color:var(--muted);
+      text-align:right;
+      margin-top:2px;
+    }
+    #title-current{
+      font-size:13px;
+      font-weight:600;
+      margin-bottom:4px;
+    }
+    #task-current{
+      font-size:12px;
+      color:var(--kw-green);
+      margin-bottom:8px;
+      line-height:1.5;
+    }
+    label{
+      font-size:12px;
+      font-weight:600;
+      margin-bottom:3px;
+      display:block;
+    }
+    textarea{
+      width:100%;
+      min-height:80px;
+      padding:8px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      resize:vertical;
+      font-size:13px;
+      margin-bottom:4px;
+      background:#ffffff;
+    }
+    .small-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:4px;
+    }
+    .small-row input[type="checkbox"]{
+      margin-right:4px;
+    }
+    #save-btn{
+      width:100%;
+      padding:10px;
+      border-radius:999px;
+      border:none;
+      background:var(--kw-green);
+      color:white;
+      font-size:14px;
+      font-weight:600;
+      cursor:pointer;
+      margin-top:4px;
+    }
+    #save-btn:active{
+      background:#174a2e;
+    }
+    #overall-progress{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+    #overall-bar{
+      width:100%;
+      height:8px;
+      border-radius:999px;
+      background:#e8d8c0;
+      overflow:hidden;
+      margin-top:4px;
+    }
+    #overall-bar-inner{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--kw-green),var(--kw-orange));
+      transition:width 0.2s ease;
+    }
+    #promo{
+      font-size:12px;
+      color:var(--muted);
+    }
+    #promo a{
+      color:var(--kw-green);
+      font-weight:600;
+      text-decoration:none;
+    }
+    .promo-title{
+      font-weight:700;
+      margin-top:4px;
+      margin-bottom:2px;
+      color:var(--kw-green);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>RESET 7×7</h1>
+  <div id="subtitle">
+    7 modułów × 7 dni. Wybierz etap, wybierz dzień, zrób ćwiczenie i zanotuj,
+    co się zmieniło. Wszystko zapisuje się lokalnie na tym urządzeniu.
+  </div>
+
+  <section class="panel">
+    <div class="panel-title">Wybierz etap i dzień</div>
+    <div id="selectors">
+      <select id="stage-select"></select>
+      <select id="day-select">
+        <option value="0">Dzień 1</option>
+        <option value="1">Dzień 2</option>
+        <option value="2">Dzień 3</option>
+        <option value="3">Dzień 4</option>
+        <option value="4">Dzień 5</option>
+        <option value="5">Dzień 6</option>
+        <option value="6">Dzień 7</option>
+      </select>
+    </div>
+    <div id="day-progress">0 / 7 dni w tym etapie</div>
+
+    <div id="title-current"></div>
+    <div id="task-current"></div>
+
+    <label for="note">Notatka z tego dnia</label>
+    <textarea id="note" placeholder="Co odkryłeś / odkryłaś w tym ćwiczeniu?"></textarea>
+
+    <div class="small-row">
+      <label style="font-weight:400;">
+        <input type="checkbox" id="done-checkbox">
+        Ten dzień jest ukończony
+      </label>
+      <span id="saved-info"></span>
+    </div>
+
+    <button id="save-btn">Zapisz dzień</button>
+
+    <div id="overall-progress">
+      Postęp całego programu: <span id="overall-text">0 / 49 dni</span>
+      <div id="overall-bar">
+        <div id="overall-bar-inner"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="promo">
+    <div>To narzędzie jest częścią świata „Kierunek Wolność”.</div>
+
+    <div class="promo-title">🎧 YouTube – Kierunek Wolność</div>
+    <div>Rozmowy, praktyki i treści o odporności, wolności i równowadze.</div>
+    <div>
+      <a href="https://youtube.com/@kierunekwolnosc-holistyczna" target="_blank">
+        Przejdź na kanał YouTube
+      </a>
+    </div>
+
+    <div class="promo-title">📚 E-booki i mini programy – Naffy</div>
+    <div>Pełne wersje serii RESET 7 DNI, e-booki o równowadze, emocjach i wolności.</div>
+    <div>
+      <a href="https://www.naffy.io/marek-gunia" target="_blank">
+        Zobacz sklep Naffy – Marek Gunia / Max Wiktorski
+      </a>
+    </div>
+  </section>
+
+<script>
+  // 7 ETAPÓW × 7 DNI – ZWIĄZANE Z TWOIMI E-BOOKAMI
+  var STAGES = [
+    {
+      id: "produktywnosc",
+      name: "Reset 7 dni: Odpocznij od przymusu produktywności",
+      days: [
+        "Dzień 1 – Zatrzymaj się. 15–30 minut świadomego nic-nie-robienia. Usiądź lub połóż się, ustaw minutnik. Obserwuj oddech i ciało. Gdy myśl krzyczy „marnujesz czas”, tylko ją zauważ.",
+        "Dzień 2 – Oddech jako odpoczynek. 5 minut spokojnego oddechu brzusznego. Wdech do czterech, wydech do sześciu. Zauważ, jak ciało reaguje, gdy nic od siebie nie wymagasz.",
+        "Dzień 3 – Spacer bez celu. 10–20 minut chodzenia bez telefonu w dłoni. Patrz na kolory, kształty, światło. Zero zadań do przemyślenia.",
+        "Dzień 4 – Godzina offline. Wybierz 60 minut w ciągu dnia, w których nie dotykasz telefonu ani komputera. Herbata, cisza, muzyka, książka – cokolwiek, byle bez ekranów.",
+        "Dzień 5 – Wieczorna pauza. 15 minut przed snem w ciszy. Bez bodźców, bez planów. Po prostu siedzisz lub leżysz i pozwalasz mięśniom opaść.",
+        "Dzień 6 – Mikrodrzemka lub medytacja. 15–20 minut leżenia bez celu. Jeśli myśli odlecą – dobrze. Twoje zadanie: niczego nie naprawiać.",
+        "Dzień 7 – Dzień z minimalną listą zadań. Spisz tylko 1–3 ważne rzeczy. Resztę zostaw życiu. Zauważ, ile w Tobie napięcia, gdy nie gonisz wszystkiego naraz."
+      ]
+    },
+    {
+      id: "cialo",
+      name: "Reset 7 dni: Ciało w Przepływie",
+      days: [
+        "Dzień 1 – Stopy na ziemi. 5 minut siedzenia z pełnym kontaktem stóp z podłogą. Obserwuj ciężar ciała, oddech, napięcia w łydkach i udach.",
+        "Dzień 2 – Fala kręgosłupa. Siedząc na krześle, na wdechu prostujesz plecy i unosisz klatkę, na wydechu delikatnie zaokrąglasz kręgosłup. 12–16 łagodnych powtórzeń.",
+        "Dzień 3 – Otwarcie klatki piersiowej. Stojąc lub siedząc, otwieraj klatkę na wdechu, cofając barki, na wydechu wracaj do neutralnej pozycji. 10 powtórzeń z uważnym oddechem.",
+        "Dzień 4 – Oddech 4–7–8. Wdech nosem do 4, zatrzymanie na 7, wydech ustami do 8. 6–8 cykli, powoli, bez pośpiechu.",
+        "Dzień 5 – Biodra w ruchu. Krążenia biodrami – 10 w jedną stronę, 10 w drugą. Oddychaj spokojnie, pozwalając napięciom w lędźwiach się rozpuścić.",
+        "Dzień 6 – Fala oddechu w kręgosłupie. Połącz ruch z oddechem: wdech – otwarcie, wydech – miękkie zaokrąglenie. Wyobraź sobie, że ciepło przesuwa się wzdłuż kręgosłupa.",
+        "Dzień 7 – Medytacja w ruchu. 10 minut swobodnego poruszania się przy cichej muzyce lub w ciszy. Zero ocen, tylko czucie ciała."
+      ]
+    },
+    {
+      id: "finanse",
+      name: "Reset 7 dni: Zero-Waste Finansowy",
+      days: [
+        "Dzień 1 – Radar subskrypcji. Sprawdź historię konta i wypisz wszystkie stałe płatności. Zaznacz: potrzebne / rzadko używane / zbędne.",
+        "Dzień 2 – Odcięcie jednego wycieku. Anuluj przynajmniej jedną niepotrzebną usługę. Zapisz, ile pieniędzy oszczędzasz w skali roku.",
+        "Dzień 3 – Mapa wydatków. Podziel swoje wydatki na trzy kolumny: koszty stałe, zachcianki, rozwój. Zobacz, czego jest najwięcej.",
+        "Dzień 4 – Małe przecieki. Przejrzyj ostatnie 30 dni wydatków: kawa, snacki, szybkie zakupy online. Wybierz dwie kategorie, które przytniesz o połowę.",
+        "Dzień 5 – Świadoma decyzja. Przed każdym zakupem dziś: 3 spokojne oddechy + pytanie „czy to realnie wspiera moją wolność?”. Zapisz choć jedną zmianę decyzji.",
+        "Dzień 6 – Gotówka z szafy. Znajdź trzy rzeczy, których nie używałeś od roku. Zrób zdjęcia i zdecyduj: sprzedać, oddać, przerobić.",
+        "Dzień 7 – Plan dla odzyskanych pieniędzy. Podsumuj, ile miesięcznie przestaniesz tracić. Zapisz, czy idzie to na poduszkę, spłatę długu, czy rozwój."
+      ]
+    },
+    {
+      id: "telefon",
+      name: "Reset 7 dni: Detoks Telefoniczny",
+      days: [
+        "Dzień 1 – Raport ekranu. Sprawdź statystyki użycia telefonu. Zapisz trzy aplikacje, które zjadają najwięcej czasu.",
+        "Dzień 2 – Poranek bez telefonu. 30 minut po przebudzeniu bez ekranu. W zamian: woda, ruch, widok za oknem, kilka spokojnych oddechów.",
+        "Dzień 3 – Powiadomienia pod kontrolą. Wyłącz powiadomienia w jednej „ciągnącej” aplikacji. Ustal dwa lub trzy momenty w ciągu dnia na jej sprawdzanie.",
+        "Dzień 4 – Godzina offline przed snem. 60 minut wieczorem bez telefonu. Książka, rozmowa, cisza, stretching.",
+        "Dzień 5 – Spacer bez telefonu. 30 minut chodzenia bez ekranu. Obserwuj zmysły: wzrok, słuch, zapach, dotyk.",
+        "Dzień 6 – Minimalizm aplikacji. Usuń minimum trzy zbędne aplikacje. Resztę uporządkuj – najważniejsze narzędzia na pierwszym ekranie, rozpraszacze dalej.",
+        "Dzień 7 – Nowy rytm. W notatce zapisz trzy bloki czasu, w których świadomie korzystasz z telefonu i maksymalny łączny dzienny limit."
+      ]
+    },
+    {
+      id: "dom",
+      name: "Reset 7 dni: Harmonia Domu",
+      days: [
+        "Dzień 1 – Strefa wejścia. Ogarnij okolice drzwi: buty, kurtki, drobiazgi. Wejście ma mówić „jestem w domu”, a nie „jestem w chaosie”.",
+        "Dzień 2 – Przestrzeń snu. Usuń z łóżka wszystko, co nie służy odpoczynkowi. Wywietrz sypialnię, jeśli możesz – zmień pościel.",
+        "Dzień 3 – Jedna szuflada. Wybierz jedną szufladę, półkę albo fragment blatu. Opróżnij, wyczyść, zostaw tylko to, czego używasz.",
+        "Dzień 4 – Rytuał świecy. Wieczorem zapal świecę w jednym miejscu. Usiądź tam na kilka minut w ciszy, symbolicznie zamykając dzień.",
+        "Dzień 5 – Światło i powietrze. Otwórz okna, wpuść światło. W tym czasie ogarnij biurko lub stolik, przy którym najczęściej przebywasz.",
+        "Dzień 6 – Kącik ciszy. Stwórz małą strefę: fotel, poduszka, róg pokoju. Usuń przypadkowe rzeczy, dodaj coś, co uspokaja.",
+        "Dzień 7 – Spacer po domu. Przejdź świadomie przez miejsca, którymi się zajmowałeś. Zapisz trzy rzeczy w domu, za które jesteś dziś wdzięczny."
+      ]
+    },
+    {
+      id: "umysl",
+      name: "Reset 7 dni: Oczyść Umysł z Przeciążenia",
+      days: [
+        "Dzień 1 – Zrzut głowy. 10 minut pisania wszystkiego, co nosisz w głowie. Bez porządkowania, bez cenzury.",
+        "Dzień 2 – Jedno działanie. Wróć do wczorajszej listy. Zaznacz sprawy ważne i wybierz jedną rzecz, którą dziś wykonasz do końca.",
+        "Dzień 3 – Cisza informacyjna. 60 minut bez newsów, social mediów, podcastów. Obserwuj swoje myśli i napięcia.",
+        "Dzień 4 – Oddech 20. 20 spokojnych oddechów, licząc każdy. Jeśli się zgubisz, zacznij od nowa.",
+        "Dzień 5 – Myśli jak chmury. 5–10 minut obserwacji myśli jak chmur na niebie. Zauważasz i puszczasz.",
+        "Dzień 6 – Jeden dzień mniej bodźców. Wybierz jedno źródło szumu (portal, kanał, aplikację) i zrób od niego przerwę.",
+        "Dzień 7 – Twoja zasada. Na podstawie doświadczeń z tygodnia zapisz jedno zdanie, które będzie Twoją codzienną higieną mentalną."
+      ]
+    },
+    {
+      id: "komunikacja",
+      name: "Kod komunikacji – 7 dni",
+      days: [
+        "Dzień 1 – Zatrzymane słowa. Zwracaj uwagę na sytuacje, w których milczysz, choć coś Cię gryzie. Wieczorem zapisz jedną taką sytuację.",
+        "Dzień 2 – Słuchanie 2× więcej. W jednej rozmowie słuchaj dwa razy dłużej niż mówisz. Zadawaj pytania zamiast doradzać.",
+        "Dzień 3 – List, którego nie musisz wysyłać. Napisz do jednej osoby list z tym, co naprawdę czujesz. Nie musisz go wysyłać – ważne, byś usłyszał siebie.",
+        "Dzień 4 – Nazwanie potrzeby. W drobnej sytuacji powiedz wprost: „potrzebuję teraz...”. Zobacz, co to zmienia.",
+        "Dzień 5 – Zdanie „ja czuję”. W trudniejszej rozmowie użyj formy „czuję się ... gdy ...” zamiast „ty zawsze...”.",
+        "Dzień 6 – Pauza przed reakcją. W sytuacji napięcia weź trzy spokojne oddechy, zanim odpowiesz. Zapisz jedną taką sytuację.",
+        "Dzień 7 – Twój nowy kod. Wypisz trzy zdania, które chcesz częściej używać – np. „potrzebuję...”, „dziękuję...”, „teraz nie mam przestrzeni, wrócę do tego później”."
+      ]
+    }
+  ];
+
+  var STORAGE_KEY = "reset7x7_data_v1";
+  var data;
+  var stageSelect       = document.getElementById("stage-select");
+  var daySelect         = document.getElementById("day-select");
+  var titleCurrent      = document.getElementById("title-current");
+  var taskCurrent       = document.getElementById("task-current");
+  var noteEl            = document.getElementById("note");
+  var doneCheckbox      = document.getElementById("done-checkbox");
+  var savedInfo         = document.getElementById("saved-info");
+  var dayProgress       = document.getElementById("day-progress");
+  var overallText       = document.getElementById("overall-text");
+  var overallBarInner   = document.getElementById("overall-bar-inner");
+  var saveBtn           = document.getElementById("save-btn");
+
+  function createEmptyData(){
+    var obj = {};
+    for(var i=0;i<STAGES.length;i++){
+      var sid = STAGES[i].id;
+      obj[sid] = { days:[] };
+      for(var d=0; d<7; d++){
+        obj[sid].days.push({ note:"", done:false });
+      }
+    }
+    return obj;
+  }
+
+  function loadData(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw){ return createEmptyData(); }
+      var parsed = JSON.parse(raw);
+      if(!parsed){ return createEmptyData(); }
+      return parsed;
+    }catch(e){
+      return createEmptyData();
+    }
+  }
+
+  function saveData(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }catch(e){}
+  }
+
+  function buildStageSelect(){
+    stageSelect.innerHTML = "";
+    for(var i=0;i<STAGES.length;i++){
+      var opt = document.createElement("option");
+      opt.value = STAGES[i].id;
+      opt.textContent = STAGES[i].name;
+      stageSelect.appendChild(opt);
+    }
+  }
+
+  function getCurrentStage(){
+    var sid = stageSelect.value;
+    for(var i=0;i<STAGES.length;i++){
+      if(STAGES[i].id === sid){ return STAGES[i]; }
+    }
+    return STAGES[0];
+  }
+
+  function renderCurrent(){
+    var stage = getCurrentStage();
+    var dayIndex = parseInt(daySelect.value,10) || 0;
+    var dayNumber = dayIndex + 1;
+
+    titleCurrent.textContent = stage.name + " – Dzień " + dayNumber;
+    taskCurrent.textContent  = stage.days[dayIndex];
+
+    var dayData = data[stage.id].days[dayIndex];
+    noteEl.value = dayData.note || "";
+    doneCheckbox.checked = !!dayData.done;
+
+    // postęp w tym etapie
+    var doneInStage = 0;
+    var i;
+    for(i=0;i<data[stage.id].days.length;i++){
+      if(data[stage.id].days[i].done){ doneInStage++; }
+    }
+    dayProgress.textContent = doneInStage + " / 7 dni w tym etapie";
+
+    // postęp ogólny
+    var totalDone = 0;
+    var totalDays = STAGES.length * 7;
+    var s;
+    for(s=0;s<STAGES.length;s++){
+      var sid = STAGES[s].id;
+      for(i=0;i<data[sid].days.length;i++){
+        if(data[sid].days[i].done){ totalDone++; }
+      }
+    }
+    overallText.textContent = totalDone + " / " + totalDays + " dni";
+    overallBarInner.style.width = (totalDone/totalDays*100) + "%";
+  }
+
+  function saveCurrent(){
+    var stage = getCurrentStage();
+    var dayIndex = parseInt(daySelect.value,10) || 0;
+    var dayData = data[stage.id].days[dayIndex];
+
+    dayData.note = noteEl.value;
+    dayData.done = doneCheckbox.checked;
+
+    saveData();
+    renderCurrent();
+    savedInfo.textContent = "✔ Zapisano";
+    setTimeout(function(){
+      savedInfo.textContent = "";
+    }, 1500);
+  }
+
+  stageSelect.onchange = function(){
+    renderCurrent();
+  };
+
+  daySelect.onchange = function(){
+    renderCurrent();
+  };
+
+  saveBtn.onclick = function(){
+    saveCurrent();
+  };
+
+  // start
+  data = loadData();
+  buildStageSelect();
+  if(!stageSelect.value && STAGES.length>0){
+    stageSelect.value = STAGES[0].id;
+  }
+  renderCurrent();
+</script>
+
+</body>
+</html>
